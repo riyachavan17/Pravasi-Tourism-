@@ -1,0 +1,6 @@
+git init
+git add .
+git commit -m "Initial Pravasi Tourism website"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/pravasi-tourism.git
+git push -u origin main
