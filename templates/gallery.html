@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_macros.html" import cover %}
+{% block title %}Photo Gallery | Pravasi Tourism{% endblock %}
+{% block content %}
+<header class="pagehead"><div class="container"><h1>Gallery</h1><p class="mb-0">Moments from our trails and tours.</p></div></header>
+<div class="container py-5"><div class="row g-3">
+{% for ph in photos %}<div class="col-6 col-md-4"><figure class="m-0"><img class="gimg" src="{{ url_for('static', filename='uploads/' ~ ph.filename) }}" alt="{{ ph.caption or 'Pravasi Tourism photo' }}" loading="lazy">{% if ph.caption %}<figcaption class="small text-muted mt-1">{{ ph.caption }}</figcaption>{% endif %}</figure></div>{% endfor %}
+{% for p in pkgs %}<div class="col-6 col-md-4"><a href="{{ url_for('package', slug=p.slug) }}" class="text-decoration-none">{{ cover(p) }}<div class="small mt-1 fw-semibold">{{ p.name }}</div></a></div>{% endfor %}</div></div>{% endblock %}

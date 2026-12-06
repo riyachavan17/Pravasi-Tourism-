@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_macros.html" import cover, card, head %}
+{% block title %}{{ p.name }}: Itinerary, Dates and Price | Pravasi Tourism{% endblock %}
+{% block desc %}{{ p.summary }}{% endblock %}
+{% block content %}
+{% set imgs = (p.images or '').split(',') | select | list %}
+<header class="pagehead"><div class="container"><nav class="small mb-2"><a href="{{ url_for('home') }}">Home</a> / <a href="{{ url_for('all_treks' if p.kind == 'trek' else 'all_tours') }}">{{ 'Treks' if p.kind == 'trek' else 'Tours' }}</a> / {{ p.name }}</nav>
+<h1>{{ p.name }}</h1><p class="mb-0">{{ p.destination }} · {{ p.category }}</p></div></header>
+<div class="container py-4"><div class="row g-4">
+<div class="col-lg-8">
+<div class="gal">{% if imgs or (p.image and not p.image.startswith('http')) %}{% for i in ([p.image] if p.image else []) + imgs %}<img src="{{ media(i) }}" referrerpolicy="no-referrer" alt="{{ p.name }} photo {{ loop.index }}" loading="lazy">{% endfor %}{% else %}{{ cover(p) }}{% endif %}</div>
+<div class="facts">
+<div><span>Duration</span><b>{{ p.days }} day{{ 's' if p.days > 1 }}</b></div><div><span>Difficulty</span><b>{{ p.difficulty }}</b></div>
+<div><span>Max altitude</span><b>{{ p.altitude or '-' }}</b></div><div><span>Best time</span><b>{{ p.best_time or '-' }}</b></div></div>
+<p class="lead">{{ p.summary }}</p>
+<h2 class="h4 mt-4">Highlights</h2><ul class="tick">{% for h in p.highlights|lines %}<li>{{ h }}</li>{% endfor %}</ul>
+<h2 class="h4 mt-4">Itinerary</h2>
+{% for t, d in p.itinerary|pairs %}<details class="acc" {{ 'open' if loop.first }}><summary><span class="day">Day {{ loop.index }}</span> {{ t }}</summary><p>{{ d }}</p></details>{% endfor %}
+<div class="row g-3 mt-2"><div class="col-md-6"><div class="box"><h2 class="h5">Inclusions</h2><ul class="tick">{% for x in p.inclusions|lines %}<li>{{ x }}</li>{% endfor %}</ul></div></div>
+<div class="col-md-6"><div class="box"><h2 class="h5">Exclusions</h2><ul class="cross">{% for x in p.exclusions|lines %}<li>{{ x }}</li>{% endfor %}</ul></div></div></div>
+<h2 class="h4 mt-4">Things to carry</h2><ul class="two">{% for x in p.carry|lines %}<li>{{ x }}</li>{% endfor %}</ul>
+<h2 class="h4 mt-4">Important information</h2><ul>{% for x in p.info|lines %}<li>{{ x }}</li>{% endfor %}</ul>
+<h2 class="h4 mt-4">Cancellation policy</h2><div class="box"><ul class="mb-0">{% for x in p.cancellation|lines %}<li>{{ x }}</li>{% endfor %}</ul></div>
+<h2 class="h4 mt-4">Frequently asked questions</h2>{% for qn, a in p.faqs|pairs %}<details class="acc"><summary>{{ qn }}</summary><p>{{ a }}</p></details>{% endfor %}
+<h2 class="h4 mt-4">Reviews</h2><div class="row g-3">{% for r in reviews %}<div class="col-md-6"><figure class="review"><div class="stars">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</div><blockquote>{{ r.text }}</blockquote><figcaption>{{ r.name }}</figcaption></figure></div>{% endfor %}</div>
+</div>
+<aside class="col-lg-4"><div class="bookcard">
+<div class="mb-3">{% if p.discount and p.discount < p.price %}<s class="text-muted">{{ p.price|inr }}</s> {% endif %}<span class="price big">{{ p.now_price|inr }}</span> <span class="text-muted">per person</span></div>
+{% include "_book_form.html" %}</div></aside></div>
+{% if related %}<div class="mt-5">{{ head("You may also like", None) }}<div class="row g-4">{% for r in related %}<div class="col-md-4">{{ card(r) }}</div>{% endfor %}</div></div>{% endif %}
+</div>{% endblock %}

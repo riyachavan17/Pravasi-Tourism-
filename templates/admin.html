@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin | Pravasi Tourism{% endblock %}
+{% block content %}
+<div class="container-fluid py-4"><div class="row g-4">
+<aside class="col-lg-2"><div class="list-group mb-3">{% for k, t in [('dashboard','Dashboard'),('packages','Packages'),('bookings','Bookings'),('enquiries','Enquiries'),('testimonials','Testimonials'),('states','State photos'),('gallery','Gallery')] %}<a class="list-group-item list-group-item-action {{ 'active' if view == k or (view == 'form' and k == 'packages') }}" href="{{ url_for('admin_dashboard') if k == 'dashboard' else url_for('admin_packages') if k == 'packages' else url_for('admin_section', section=k) }}">{{ t }}</a>{% endfor %}</div>
+<form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-outline-secondary btn-sm w-100">Log out</button></form></aside>
+<section class="col-lg-10">
+{% if view == 'dashboard' %}<h1 class="h3 mb-3">Dashboard</h1>
+<div class="row g-3 mb-4">{% for t, v in [('Total bookings', stats.bookings), ('Pending bookings', stats.pending), ('Enquiries', stats.enquiries), ('Packages', stats.packages), ('Confirmed revenue', stats.revenue|inr)] %}<div class="col-6 col-md"><div class="box"><div class="small text-muted">{{ t }}</div><div class="h3 mb-0">{{ v }}</div></div></div>{% endfor %}</div>
+<h2 class="h5">Latest bookings</h2>{% set rows = rows %}{% include "_admin_bookings.html" %}
+
+{% elif view == 'packages' %}<div class="d-flex justify-content-between mb-3"><h1 class="h3">Packages</h1><a class="btn btn-sun" href="{{ url_for('admin_package_form') }}">Add package</a></div>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Seats</th><th></th></tr></thead><tbody>
+{% for p in rows %}<tr><td><a href="{{ url_for('package', slug=p.slug) }}" target="_blank">{{ p.name }}</a></td><td>{{ p.category }}</td><td>{{ p.now_price|inr }}</td><td>{{ p.seats_left }}</td>
+<td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_package_form', pid=p.id) }}">Edit</a>
+<form class="d-inline" method="post" action="{{ url_for('admin_package_delete', pid=p.id) }}" onsubmit="return confirm('Delete {{ p.name|replace("'", "") }}? This cannot be undone.')"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>
+
+{% elif view == 'form' %}<h1 class="h3 mb-3">{{ 'Edit' if p.id else 'Add' }} package</h1>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="row g-3">
+<div class="col-md-6"><label class="form-label">Name</label><input class="form-control" name="name" value="{{ p.name }}" required></div>
+<div class="col-md-6"><label class="form-label">URL name (optional)</label><input class="form-control" name="slug" value="{{ p.slug }}" placeholder="auto from name"></div>
+<div class="col-md-2"><label class="form-label">Destination</label><input class="form-control" name="destination" value="{{ p.destination }}"></div>
+<div class="col-md-2"><label class="form-label">State / country</label><input class="form-control" name="state" list="sl" value="{{ p.state }}"><datalist id="sl">{% for s in states %}<option value="{{ s.name }}">{% endfor %}</datalist></div>
+<div class="col-md-4"><label class="form-label">Category</label><select class="form-select" name="category">{% for s, (t, c) in cats.items() %}<option {{ 'selected' if p.category == c }}>{{ c }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label">Type</label><select class="form-select" name="kind"><option value="trek" {{ 'selected' if p.kind == 'trek' }}>Trek</option><option value="tour" {{ 'selected' if p.kind == 'tour' }}>Tour</option></select></div>
+<div class="col-md-2"><label class="form-label">Difficulty</label><select class="form-select" name="difficulty">{% for d in ['Easy','Moderate','Difficult'] %}<option {{ 'selected' if p.difficulty == d }}>{{ d }}</option>{% endfor %}</select></div>
+<div class="col-6 col-md-2"><label class="form-label">Starting price</label><input class="form-control" type="number" min="0" name="price" value="{{ p.price }}"></div>
+<div class="col-6 col-md-2"><label class="form-label">Discount price</label><input class="form-control" type="number" min="0" name="discount" value="{{ p.discount }}"></div>
+<div class="col-6 col-md-2"><label class="form-label">Days</label><input class="form-control" type="number" min="1" name="days" value="{{ p.days }}"></div>
+<div class="col-6 col-md-3"><label class="form-label">Max altitude</label><input class="form-control" name="altitude" value="{{ p.altitude }}"></div>
+<div class="col-md-3"><label class="form-label">Best time to visit</label><input class="form-control" name="best_time" value="{{ p.best_time }}"></div>
+<div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="featured" id="ft" {{ 'checked' if p.featured }}><label class="form-check-label" for="ft">Show in Trending on the home page</label></div></div>
+<div class="col-12"><label class="form-label">Short description</label><textarea class="form-control" name="summary" rows="2">{{ p.summary }}</textarea></div>
+<div class="col-12"><label class="form-label">Departure dates and seats <span class="text-muted">(one per line: 2027-03-14|15)</span></label><textarea class="form-control font-monospace" name="departures" rows="4">{{ deps }}</textarea></div>
+<div class="col-12"><label class="form-label">Itinerary <span class="text-muted">(one day per line: Day title|Description)</span></label><textarea class="form-control" name="itinerary" rows="5">{{ p.itinerary }}</textarea></div>
+<div class="col-12"><label class="form-label">FAQs <span class="text-muted">(one per line: Question|Answer)</span></label><textarea class="form-control" name="faqs" rows="3">{{ p.faqs }}</textarea></div>
+{% for k, l in [('highlights','Highlights'),('inclusions','Inclusions'),('exclusions','Exclusions'),('carry','Things to carry'),('info','Important information'),('cancellation','Cancellation policy')] %}<div class="col-md-6"><label class="form-label">{{ l }} <span class="text-muted">(one per line)</span></label><textarea class="form-control" name="{{ k }}" rows="4">{{ p[k] }}</textarea></div>{% endfor %}
+<div class="col-md-6"><label class="form-label">Cover image {% if p.image %}<span class="text-muted">(current: {{ p.image }})</span>{% endif %}</label><input class="form-control" type="file" name="image" accept="image/*"></div>
+<div class="col-md-6"><label class="form-label">Add gallery images</label><input class="form-control" type="file" name="gallery" accept="image/*" multiple></div>
+<div class="col-12"><label class="form-label">Gallery files <span class="text-muted">(remove a name to delete that image)</span></label><input class="form-control" name="images" value="{{ p.images }}"></div>
+</div><button class="btn btn-sun mt-4">Save package</button> <a class="btn btn-outline-secondary mt-4" href="{{ url_for('admin_packages') }}">Cancel</a></form>
+
+{% elif view == 'bookings' %}<h1 class="h3 mb-3">Bookings</h1>{% include "_admin_bookings.html" %}
+
+{% elif view == 'enquiries' %}<h1 class="h3 mb-3">Enquiries and subscribers</h1><div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Type</th><th>Name</th><th>Contact</th><th>Message</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{{ e.created }}</td><td>{{ e.kind }}</td><td>{{ e.name }}</td><td>{{ e.contact }}</td><td>{{ e.message }}</td><td><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ e.id }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>{% else %}<tr><td colspan="6" class="text-muted">No enquiries yet.</td></tr>{% endfor %}</tbody></table></div>
+
+{% elif view == 'states' %}<h1 class="h3 mb-1">State photos</h1><p class="text-muted">Upload one photo per state. It is used on the home page and as the cover of every package in that state that has no photo of its own. New states appear here after you add a package with that state.</p>
+<div class="row g-3">{% for s in rows %}<div class="col-md-6 col-xl-4"><form method="post" enctype="multipart/form-data" class="box h-100"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ s.id }}">
+{% if s.image %}<img class="gimg mb-2" src="{{ url_for('static', filename='uploads/' ~ s.image) }}" alt="{{ s.name }}">{% else %}<div class="small text-muted mb-2">No photo yet. An illustration is shown.</div>{% endif %}
+<h2 class="h5">{{ s.name }}</h2><input class="form-control mb-2" name="tagline" value="{{ s.tagline }}" placeholder="Short tagline" aria-label="Tagline"><input class="form-control mb-2" type="file" name="image" accept="image/*" aria-label="Photo">
+<button class="btn btn-sun btn-sm">Save</button>{% if s.image %} <button class="btn btn-outline-danger btn-sm" name="action" value="remove">Remove photo</button>{% endif %}</form></div>{% endfor %}</div>
+
+{% elif view == 'testimonials' %}<h1 class="h3 mb-3">Testimonials</h1>
+<form method="post" class="row g-2 mb-4"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="col-md-3"><input class="form-control" name="name" placeholder="Customer name" required></div><div class="col-md-5"><input class="form-control" name="text" placeholder="Review" required></div><div class="col-md-2"><select class="form-select" name="rating">{% for i in [5,4,3] %}<option>{{ i }}</option>{% endfor %}</select></div><div class="col-md-2"><button class="btn btn-sun w-100">Add</button></div></form>
+{% for r in rows %}<div class="box mb-2 d-flex justify-content-between gap-3"><div><b>{{ r.name }}</b> {{ '★' * r.rating }}<div>{{ r.text }}</div></div><form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ r.id }}"><button class="btn btn-sm btn-outline-danger" name="action" value="delete">Delete</button></form></div>{% endfor %}
+
+{% elif view == 'gallery' %}<h1 class="h3 mb-3">Gallery</h1>
+<form method="post" enctype="multipart/form-data" class="row g-2 mb-4"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="col-md-5"><input class="form-control" type="file" name="photos" accept="image/*" multiple required></div><div class="col-md-5"><input class="form-control" name="caption" placeholder="Caption (optional)"></div><div class="col-md-2"><button class="btn btn-sun w-100">Upload</button></div></form>
+<div class="row g-3">{% for g in rows %}<div class="col-6 col-md-3"><img class="gimg" src="{{ url_for('static', filename='uploads/' ~ g.filename) }}" alt="{{ g.caption }}"><form method="post" class="mt-1"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ g.id }}"><button class="btn btn-sm btn-outline-danger" name="action" value="delete">Delete</button></form></div>{% else %}<p class="text-muted">No photos uploaded yet.</p>{% endfor %}</div>
+{% endif %}
+</section></div></div>{% endblock %}

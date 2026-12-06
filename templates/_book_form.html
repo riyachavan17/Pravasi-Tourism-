@@ -1,0 +1,20 @@
+{% from "_macros.html" import field %}
+<form method="post" action="{{ url_for('book', slug=p.slug) }}" id="bf" data-price="{{ p.now_price }}" novalidate>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if deps %}
+<div class="mb-3"><label class="form-label fw-semibold" for="f-departure">Departure date</label>
+<select class="form-select {{ 'is-invalid' if errors.get('departure') }}" name="departure" id="f-departure" required>
+{% for d in deps %}<option value="{{ d.id }}" data-seats="{{ d.seats }}" {{ 'selected' if (f.get('departure')|string == d.id|string) or (f.get('date') == d.date) }}>{{ d.date|nice }} ({{ d.seats }} seats left)</option>{% endfor %}</select>
+<div class="invalid-feedback">{{ errors.get('departure') }}</div></div>
+<div class="mb-3"><label class="form-label fw-semibold" for="f-travellers">Number of travellers</label>
+<input class="form-control {{ 'is-invalid' if errors.get('travellers') }}" type="number" min="1" max="10" name="travellers" id="f-travellers" value="{{ f.get('travellers', 1) }}" required><div class="invalid-feedback">{{ errors.get('travellers') }}</div></div>
+{{ field('name', 'Full name', errors, f) }}{{ field('phone', 'Mobile number', errors, f, 'tel', '10-digit number') }}{{ field('email', 'Email', errors, f, 'email') }}
+<div class="totalrow"><span>Total</span><b id="total">{{ p.now_price|inr }}</b></div>
+<button class="btn btn-sun w-100 mt-3" type="submit">Book now</button>
+{% else %}<p class="mb-0">There are no open dates right now. Send us a WhatsApp message and we will tell you when the next batch opens.</p>{% endif %}
+<a class="btn btn-outline-success w-100 mt-2" target="_blank" rel="noopener" href="https://wa.me/{{ WA }}?text={{ ('Hi Pravasi Tourism, I want to know more about ' ~ p.name)|urlencode }}">Enquire on WhatsApp</a>
+</form>
+<script>(function(){var f=document.getElementById('bf'),t=document.getElementById('f-travellers'),s=document.getElementById('f-departure');if(!t)return;
+function inr(n){var x=String(n),l=x.slice(-3),r=x.slice(0,-3);return '₹'+(r?r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+',':'')+l}
+function up(){var o=s.options[s.selectedIndex],m=+o.dataset.seats||10;t.max=Math.min(m,10);var n=Math.min(Math.max(+t.value||1,1),+t.max);document.getElementById('total').textContent=inr(n*f.dataset.price)}
+t.addEventListener('input',up);s.addEventListener('change',up);up()})();</script>

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Pravasi Tourism{% endblock %}
+{% block content %}
+<header class="pagehead"><div class="container"><h1>{{ title }}</h1></div></header>
+<div class="container py-5" style="max-width:820px">
+{% if faqs %}{% for qn, a in faqs %}<details class="acc"><summary>{{ qn }}</summary><p>{{ a }}</p></details>{% endfor %}<p class="mt-4">Still have a question? <a href="{{ url_for('contact') }}">Contact us</a>.</p>{% else %}{{ body|safe }}{% endif %}</div>{% endblock %}

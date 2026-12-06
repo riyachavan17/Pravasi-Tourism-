@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ b.ref }} | Pravasi Tourism{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:720px"><div class="box p-4">
+<h1 class="h2">Booking received</h1><p>Thanks, {{ b.name }}. Your booking reference is <b>{{ b.ref }}</b>. Save it for any follow-up.</p>
+<table class="table"><tr><th>Package</th><td>{{ b.package_name }}</td></tr><tr><th>Departure</th><td>{{ b.date|nice }}</td></tr><tr><th>Travellers</th><td>{{ b.travellers }}</td></tr><tr><th>Total</th><td>{{ b.total|inr }}</td></tr><tr><th>Status</th><td>{{ b.status }}</td></tr></table>
+<p>Our team will call or message you on {{ b.phone }} with payment details. Your seat is confirmed once payment is received.</p>
+<a class="btn btn-sun" target="_blank" rel="noopener" href="https://wa.me/{{ WA }}?text={{ ('Hi, my booking reference is ' ~ b.ref ~ ' for ' ~ b.package_name)|urlencode }}">Message us on WhatsApp</a> <a class="btn btn-outline-secondary" href="{{ url_for('home') }}">Back to home</a></div></div>{% endblock %}

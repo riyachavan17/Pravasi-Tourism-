@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Contact Pravasi Tourism{% endblock %}
+{% block content %}
+<header class="pagehead"><div class="container"><h1>Contact us</h1><p class="mb-0">Not sure which trip fits you? Ask us.</p></div></header>
+<div class="container py-5"><div class="row g-5"><div class="col-lg-6"><form method="post" novalidate><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="mb-3"><label class="form-label fw-semibold" for="n">Name</label><input class="form-control" id="n" name="name" value="{{ f.get('name','') }}" required></div>
+<div class="mb-3"><label class="form-label fw-semibold" for="c">Phone or email</label><input class="form-control" id="c" name="contact" value="{{ f.get('contact','') }}" required></div>
+<div class="mb-3"><label class="form-label fw-semibold" for="m">Your question</label><textarea class="form-control" id="m" name="message" rows="4" required>{{ f.get('message','') }}</textarea></div>
+<button class="btn btn-sun">Send enquiry</button></form></div>
+<div class="col-lg-6"><div class="box"><h2 class="h5">Reach us directly</h2><p>Phone: {{ PHONE }}<br>Email: {{ EMAIL }}</p><a class="btn btn-outline-success" target="_blank" rel="noopener" href="https://wa.me/{{ WA }}">Chat on WhatsApp</a></div></div></div></div>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import card %}
+{% block title %}{{ title }} | Pravasi Tourism{% endblock %}
+{% block desc %}{{ intro or 'Treks and tours from Pravasi Tourism.' }}{% endblock %}
+{% block content %}
+<header class="pagehead"{% if state and state.image %} style="background:linear-gradient(rgba(10,42,94,.62),rgba(10,42,94,.72)),url('{{ url_for('static', filename='uploads/' ~ state.image) }}') center/cover"{% endif %}><div class="container"><h1>{{ title }}</h1>{% if intro %}<p class="mb-0">{{ intro }}</p>{% endif %}</div></header>
+<section class="py-5"><div class="container">
+<form class="row g-2 mb-4" method="get"><input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+<div class="col-6 col-md-3"><select name="difficulty" class="form-select" aria-label="Difficulty" onchange="this.form.submit()"><option value="">Any difficulty</option>{% for d in ['Easy','Moderate','Difficult'] %}<option {{ 'selected' if diff == d }}>{{ d }}</option>{% endfor %}</select></div>
+<div class="col-6 col-md-3"><select name="sort" class="form-select" aria-label="Sort" onchange="this.form.submit()"><option value="">Sort: Featured</option><option value="price" {{ 'selected' if sort == 'price' }}>Price: low to high</option><option value="-price" {{ 'selected' if sort == '-price' }}>Price: high to low</option><option value="days" {{ 'selected' if sort == 'days' }}>Duration</option></select></div>
+<div class="col-12 col-md-auto small text-muted align-self-center">{{ items|length }} package{{ 's' if items|length != 1 }}</div></form>
+{% if items %}<div class="row g-4">{% for p in items %}<div class="col-sm-6 col-lg-4 col-xl-3">{{ card(p) }}</div>{% endfor %}</div>
+{% else %}<div class="p-5 text-center border rounded-4"><h2 class="h4">Nothing matches yet</h2><p class="text-muted">Try a different search or clear the filters.</p><a class="btn btn-sun" href="{{ url_for('all_treks') }}">See all treks</a></div>{% endif %}
+</div></section>{% endblock %}

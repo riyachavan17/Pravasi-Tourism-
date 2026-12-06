@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_macros.html" import card, head, state_card with context %}
+{% block content %}
+<header class="hero"><div class="sun"></div><div class="container position-relative">
+<p class="fw-semibold mb-2">Discover. Explore. Live.</p>
+<h1>Your next adventure starts at sunrise.</h1>
+<p class="lead mb-4 hero-sub">Small-group treks, weekend getaways, camping and tours led by people who know the trails.</p>
+<form class="searchbox" action="{{ url_for('search') }}"><input name="q" class="form-control border-0 shadow-none" placeholder="Search a trek or destination" aria-label="Search treks and destinations"><button class="btn btn-sun">Search</button></form>
+<div class="chips mt-3">{% for s,(t,c) in CATS.items() %}<a href="{{ url_for('category', slug=s) }}">{{ t }}</a>{% endfor %}</div></div>
+<svg viewBox="0 0 1200 130" preserveAspectRatio="none" aria-hidden="true"><path d="M0 130V70l110-40 90 46 130-62 110 74 150-56 120 66 140-86 130 78 120-40v50z" fill="#fff" opacity=".3"/><path d="M0 130V96l150-40 100 38 140-52 130 62 170-48 130 52 160-58 220 66v34z" fill="#fff"/></svg></header>
+
+<section class="py-5"><div class="container">{{ head("Explore by state","Pick a state to see every trek and tour we run there.", url_for('states')) }}
+<div class="row g-3">{% for s in states %}<div class="col-6 col-lg-4">{{ state_card(s) }}</div>{% endfor %}</div></div></section>
+
+<section class="py-5 bg-sand"><div class="container">{{ head("Trending treks and packages","The trips our travellers book most.", url_for('all_treks')) }}
+<div class="row g-4">{% for p in featured %}<div class="col-md-6 col-lg-4">{{ card(p) }}</div>{% endfor %}</div></div></section>
+
+<section class="py-5"><div class="container">{{ head("Upcoming batches","Next departures with seats open.") }}
+<div class="row g-3">{% for u in upcoming %}<div class="col-md-6 col-lg-4"><a class="batch" href="{{ url_for('package', slug=u.slug) }}"><div class="date"><b>{{ u.date[8:] }}</b><span>{{ ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][u.date[5:7]|int] }}</span></div><div><b>{{ u.name }}</b><div class="small text-muted">{{ u.destination }} · {{ u.days }} day{{ 's' if u.days > 1 }} · {{ u.seats }} seats left</div></div></a></div>{% endfor %}</div></div></section>
+
+{% for title, slug, items in sections %}{% if items %}<section class="py-5 {{ 'bg-sand' if loop.index is even }}"><div class="container">{{ head(title, None, url_for('category', slug=slug)) }}
+<div class="row g-4">{% for p in items %}<div class="col-sm-6 col-lg-3">{{ card(p) }}</div>{% endfor %}</div></div></section>{% endif %}{% endfor %}
+
+<section class="py-5 why"><div class="container"><h2 class="text-white mb-4">Why choose Pravasi Tourism?</h2><div class="row g-4">
+{% for t,d in [('Safety first','Trained leaders, first-aid kits and weather-based decisions on every trip.'),('Small groups','Fewer people means better views, quieter trails and more attention.'),('Clear pricing','Inclusions and exclusions are listed on every package. No surprises.'),('Local people','We work with local guides and homestays so the money stays in the village.')] %}
+<div class="col-md-6 col-lg-3"><h3 class="h5 text-white">{{ t }}</h3><p class="mb-0">{{ d }}</p></div>{% endfor %}</div></div></section>
+
+<section class="py-5"><div class="container">{{ head("What travellers say", None) }}
+<div class="row g-4">{% for r in reviews %}<div class="col-md-6 col-lg-4"><figure class="review"><div class="stars" aria-label="{{ r.rating }} out of 5">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</div><blockquote>{{ r.text }}</blockquote><figcaption>{{ r.name }}</figcaption></figure></div>{% endfor %}</div></div></section>
+
+<section class="py-5 bg-sand"><div class="container">{{ head("Follow our trails on Instagram","Photos from recent batches.") }}
+<div class="row g-2">{% for i in range(6) %}<div class="col-4 col-md-2"><a class="ig k-{{ ['himalayan-treks','camping','weekend-treks','group-tours','winter-treks','himalayan-treks'][i] }}" href="{{ IG }}" target="_blank" rel="noopener" aria-label="Open Instagram"></a></div>{% endfor %}</div></div></section>
+{% endblock %}
